@@ -20,8 +20,6 @@ namespace Game.Scripts.Shop
         [SerializeField] private string _descriptionEn;
         [SerializeField] private string _descriptionTr;
         [SerializeField] private int _coinPrice;
-        [SerializeField] private bool _isIap;
-        [SerializeField] private string _iapProductId;
         [SerializeField] private AssetReferenceSprite _iconReference;
         [SerializeField] private AssetReferenceGameObject _prefabReference;
 
@@ -31,8 +29,6 @@ namespace Game.Scripts.Shop
         public CosmeticCategory Category => _category;
         public bool IsDefault => _isDefault;
         public int CoinPrice => Mathf.Max(0, _coinPrice);
-        public bool IsIap => _isIap;
-        public string IapProductId => _iapProductId;
         public AssetReferenceSprite IconReference => _iconReference;
         public AssetReferenceGameObject PrefabReference => _prefabReference;
         public Sprite Icon => _resolvedIcon;
@@ -49,9 +45,7 @@ namespace Game.Scripts.Shop
             string descRu,
             string descEn,
             string descTr,
-            int coinPrice,
-            bool isIap,
-            string iapProductId)
+            int coinPrice)
         {
             _id = id;
             _category = category;
@@ -62,8 +56,6 @@ namespace Game.Scripts.Shop
             _descriptionEn = descEn;
             _descriptionTr = descTr;
             _coinPrice = coinPrice;
-            _isIap = isIap;
-            _iapProductId = iapProductId;
         }
 
         public async UniTask EnsureIconLoadedAsync(IAddressablesContentService content)

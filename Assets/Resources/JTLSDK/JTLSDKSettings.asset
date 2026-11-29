@@ -17,7 +17,7 @@ MonoBehaviour:
   _autosaveDelaySeconds: 2
   _logLevel: 3
   _defaultLanguage: 1
-  _supportedLanguages: 010000000000000002000000
+  _supportedLanguages: 0100000000000000
   _languageReplacements: []
   _products: []
   _leaderboards: []

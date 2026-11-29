@@ -23,8 +23,6 @@ MonoBehaviour:
   _descriptionEn: Elf appearance for the hero.
   _descriptionTr: "Kahraman i\xE7in Elf g\xF6r\xFCn\xFCm\xFC."
   _coinPrice: 0
-  _isIap: 0
-  _iapProductId: 
   _iconReference:
     m_AssetGUID: cab980a47106bef4982d8b3c66e696d9
     m_SubObjectName: 

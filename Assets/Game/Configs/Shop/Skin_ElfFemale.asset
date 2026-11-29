@@ -23,8 +23,6 @@ MonoBehaviour:
   _descriptionEn: Elf Maiden appearance for the hero.
   _descriptionTr: "Kahraman i\xE7in Elf K\u0131z\u0131 g\xF6r\xFCn\xFCm\xFC."
   _coinPrice: 25
-  _isIap: 0
-  _iapProductId: 
   _iconReference:
     m_AssetGUID: f32f16feae7b8a74ea4b22c9550b394d
     m_SubObjectName: 

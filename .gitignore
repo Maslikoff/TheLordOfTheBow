@@ -83,3 +83,10 @@ crashlytics-build.properties
 # Build outputs (WebGL player build, Addressables remote bundles)
 /BildLOB/
 /ServerData/
+
+# Scratch files in the project root (screenshots, UI dumps, crash replays)
+/*.png
+/*.jpg
+/ui_*.txt
+/docs.meta
+/.cursor/

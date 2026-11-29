@@ -55,7 +55,7 @@ namespace Game.Scripts.UI.Shop
 
             bool owned = _item.IsDefault || inventory.Owns(_item.Id);
             bool equipped = inventory.GetEquippedId(_item.Category) == (_item.IsDefault ? string.Empty : _item.Id);
-            bool canAfford = _item.IsIap || _currency == null || _currency.Coins >= _item.CoinPrice;
+            bool canAfford = _currency == null || _currency.Coins >= _item.CoinPrice;
 
             if (_priceLabel != null)
             {
@@ -65,7 +65,7 @@ namespace Game.Scripts.UI.Shop
             }
 
             if (_coinIcon != null)
-                _coinIcon.enabled = owned == false && _item.IsIap == false;
+                _coinIcon.enabled = owned == false;
 
             if (_status != null)
             {
@@ -98,7 +98,7 @@ namespace Game.Scripts.UI.Shop
             {
                 if (_actionLabel != null)
                     _actionLabel.text = L("Купить", "Buy", "Satın al");
-                _actionButton.interactable = canAfford || _item.IsIap;
+                _actionButton.interactable = canAfford;
                 _actionButton.onClick.AddListener(() => _panel.OnBuyClicked(_item));
             }
         }
@@ -160,7 +160,6 @@ namespace Game.Scripts.UI.Shop
 
         private static string FormatPrice(ShopItemDefinition item)
         {
-            // No in-app purchases (YouTube Playables): everything is priced in coins.
             return item.CoinPrice.ToString();
         }
 

@@ -117,21 +117,19 @@ namespace Game.Tests.Editor
                 var dwarf = catalog.FindById("skin_dwarf");
                 var valkyrie = catalog.FindById("skin_valkyrie");
                 Check(catalog.Items.Count == 7 && catalog.Items.All(i => i.Category == CosmeticCategory.Skin), "Skin-only catalog");
-                Check(elf.Id == "skin_default_elf" && elf.CoinPrice == 0 && !elf.IsIap, "Free default Elf");
-                Check(elfFemale != null && elfFemale.CoinPrice == 25 && !elfFemale.IsIap, "Elf female price");
-                Check(knight != null && knight.CoinPrice == 110 && !knight.IsIap, "Knight price");
-                Check(wizard != null && wizard.CoinPrice == 110 && !wizard.IsIap, "Wizard price");
-                Check(dwarf != null && dwarf.CoinPrice == 110 && !dwarf.IsIap, "Dwarf price");
-                Check(ninja != null && ninja.IsIap && ninja.IapProductId == "skin_ninja", "Ninja IAP/legacy id");
-                Check(valkyrie != null && valkyrie.IsIap && valkyrie.IapProductId == "skin_valkyrie", "Valkyrie IAP");
+                Check(elf.Id == "skin_default_elf" && elf.CoinPrice == 0, "Free default Elf");
+                Check(elfFemale != null && elfFemale.CoinPrice == 25, "Elf female price");
+                Check(knight != null && knight.CoinPrice == 110, "Knight price");
+                Check(wizard != null && wizard.CoinPrice == 110, "Wizard price");
+                Check(dwarf != null && dwarf.CoinPrice == 110, "Dwarf price");
+                Check(ninja != null && ninja.CoinPrice == 250, "Ninja price");
+                Check(valkyrie != null && valkyrie.CoinPrice == 250, "Valkyrie price");
 
                 var currency = new CurrencyService();
                 var inventory = new CosmeticInventoryService(currency);
                 var provider = new ShopCatalogProvider();
                 provider.SetCatalog(catalog);
-                var payments = new TestPayments();
-                var shop = new ShopService(provider, inventory, payments);
-                shop.Initialize();
+                var shop = new ShopService(provider, inventory);
 
                 currency.Load(24);
                 shop.Purchase(elfFemale);
@@ -149,19 +147,20 @@ namespace Game.Tests.Editor
                 shop.Purchase(knight);
                 Check(currency.Coins == 0 && inventory.Owns(knight.Id), "110 coins buys Knight");
 
+                currency.Load(249);
+                shop.Purchase(ninja);
+                Check(currency.Coins == 249 && !inventory.Owns(ninja.Id), "249 coins must not buy Ninja");
                 currency.Load(777);
                 shop.Purchase(ninja);
-                Check(currency.Coins == 777 && inventory.Owns(ninja.Id) && inventory.GetEquippedId(CosmeticCategory.Skin) == ninja.Id,
-                    "Ninja IAP unlocks and equips without coins");
-                Check(payments.LastProductId == "skin_ninja", "Ninja product id");
-                int purchaseCount = payments.BuyCount;
+                Check(currency.Coins == 527 && inventory.Owns(ninja.Id) && inventory.GetEquippedId(CosmeticCategory.Skin) == ninja.Id,
+                    "250 coins buys and equips Ninja");
                 shop.Purchase(ninja);
-                Check(payments.BuyCount == purchaseCount, "Owned IAP is not bought twice");
+                Check(currency.Coins == 527, "Owned Ninja is not bought twice");
                 shop.Purchase(valkyrie);
-                Check(currency.Coins == 777 && inventory.Owns(valkyrie.Id)
-                      && inventory.GetEquippedId(CosmeticCategory.Skin) == valkyrie.Id, "Valkyrie IAP unlocks and equips");
+                Check(currency.Coins == 277 && inventory.Owns(valkyrie.Id)
+                      && inventory.GetEquippedId(CosmeticCategory.Skin) == valkyrie.Id, "250 coins buys and equips Valkyrie");
 
-                Check(shop.Equip(elf) && inventory.GetEquippedId(CosmeticCategory.Skin) == "" && currency.Coins == 777, "Free default selection");
+                Check(shop.Equip(elf) && inventory.GetEquippedId(CosmeticCategory.Skin) == "" && currency.Coins == 277, "Free default selection");
                 Check(shop.Equip(ninja), "Re-equip owned ninja");
                 Check(!inventory.TryEquip(CosmeticCategory.Skin, "unowned"), "Unowned equip");
                 var saved = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(Saves.Data));
@@ -225,7 +224,7 @@ namespace Game.Tests.Editor
                 Check(!shopTransforms.Single(t => t.name == "TabProjectiles").gameObject.activeSelf, "Projectile tab hidden");
                 Check(!shopTransforms.Single(t => t.name == "TabHats").gameObject.activeSelf, "Hat tab hidden");
                 Check(!Directory.GetFiles("Assets/Game/Art/Characters", "*.obj", SearchOption.AllDirectories).Any(), "No static OBJ runtime assets");
-                Debug.Log("[SkinChecks] PASS: seven skins, prices, IAP, save compatibility, visuals, enemies, hidden tabs and Addressables.");
+                Debug.Log("[SkinChecks] PASS: seven skins, coin prices, save compatibility, visuals, enemies, hidden tabs and Addressables.");
             }
             finally
             {
@@ -422,22 +421,6 @@ namespace Game.Tests.Editor
             return emission.r > 1f && emission.g > 1f && emission.b > 1f;
         }
 
-        private sealed class TestPayments : IPaymentsService
-        {
-            public event Action<string> PurchaseSucceeded;
-            public event Action<string> PurchaseFailed { add { } remove { } }
-            public string LastProductId { get; private set; }
-            public int BuyCount { get; private set; }
-            public void Initialize() { }
-            public void Buy(string id)
-            {
-                LastProductId = id;
-                BuyCount++;
-                PurchaseSucceeded?.Invoke(id);
-            }
-            public void ConsumePendingPurchases() { }
-        }
-
         private sealed class TestInventory : ICosmeticInventoryService
         {
             public event Action Changed;
@@ -460,7 +443,6 @@ namespace Game.Tests.Editor
                 return true;
             }
             public bool TryBuyWithCoins(ShopItemDefinition item) => throw new NotSupportedException();
-            public void UnlockFromIap(ShopItemDefinition item) => throw new NotSupportedException();
             public void Load(IReadOnlyList<string> s, IReadOnlyList<string> p, IReadOnlyList<string> h, string es, string ep, string eh) => throw new NotSupportedException();
             public void LogCurrentEquipment() { }
         }

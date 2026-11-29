@@ -59,8 +59,6 @@ namespace Game.Scripts.Levels
             Debug.Log("[Bootstrapper] Ожидание облачных сохранений...");
             await _saveLoadGate.WaitUntilReadyAsync();
 
-            _shopService.Initialize();
-
             Debug.Log("[Bootstrapper] Сохранения готовы — загрузка уровня");
             await _levelService.LoadCurrentLevelAsync();
         }

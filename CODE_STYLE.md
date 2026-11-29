@@ -243,7 +243,7 @@ public async UniTask LoadLevelAsync(int levelIndex, CancellationToken cancellati
 
 ## JTL SDK стиль
 
-- Прямые вызовы JTL SDK держать в адаптерах платформы (сохранения, реклама, покупки, лидерборд, язык); UI и gameplay работают через интерфейсы (`IRewardedAdsService`, `IPaymentsService`, `ILanguageService`, `ISaveSystem` и т.п.).
+- Прямые вызовы JTL SDK держать в адаптерах платформы (сохранения, реклама, покупки, лидерборд, язык); UI и gameplay работают через интерфейсы (`IRewardedAdsService`, `IGameTimeService`, `IGameplayEvents`, `ILeaderboardGateway`, `ILanguageService` и т.п.).
 - Не размазывать `using JTLStudio.SDK` по проекту — только в адаптерах платформы.
 - Реклама и платежи вызываются из понятного flow, а не из случайных кнопок; паузу/mute — по коллбэкам SDK.
 - Детали API — в `JTLSDK.md`; не угадывать сигнатуры, сверяться с документацией.

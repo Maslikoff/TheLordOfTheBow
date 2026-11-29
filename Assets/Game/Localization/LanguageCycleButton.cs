@@ -5,10 +5,8 @@ using VContainer;
 
 namespace Game.Localization
 {
-    public sealed class LanguageCycleButton : MonoBehaviour
+    public class LanguageCycleButton : MonoBehaviour
     {
-        private static readonly string[] SupportedLanguages = { "ru", "en", "tr" };
-
         [SerializeField] private Button _button;
         [SerializeField] private TMP_Text _label;
 
@@ -48,15 +46,12 @@ namespace Game.Localization
 
         private void OnClick()
         {
-            if (_languageService != null)
+            if (_languageService == null)
             {
-                _languageService.SwitchToNextLanguage();
-                return;
+                throw new System.InvalidOperationException(nameof(_languageService));
             }
 
-            int index = System.Array.IndexOf(SupportedLanguages, Loc.Lang);
-            int nextIndex = index < 0 ? 0 : (index + 1) % SupportedLanguages.Length;
-            Loc.SetByCode(SupportedLanguages[nextIndex]);
+            _languageService.SwitchToNextLanguage();
         }
 
         private void RefreshLabel(string lang)
@@ -64,12 +59,7 @@ namespace Game.Localization
             if (_label == null)
                 return;
 
-            _label.text = lang switch
-            {
-                "ru" => "RU",
-                "tr" => "TR",
-                _ => "EN"
-            };
+            _label.text = lang.ToUpperInvariant();
         }
     }
 }

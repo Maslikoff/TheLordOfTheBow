@@ -1,13 +1,9 @@
 using System;
+using System.Collections.Generic;
 using JTLStudio.SDK;
 
 namespace Game.Localization
 {
-    /// <summary>
-    /// Static language helper backed by <see cref="JTLSDK.Language"/>.
-    /// Drop-in replacement for the former PluginYG2 <c>YG2.lang</c> (code string) and
-    /// <c>YG2.onSwitchLang</c> (<see cref="Action{T}"/> of string) surface.
-    /// </summary>
     public static class Loc
     {
         private const string Fallback = "ru";
@@ -15,13 +11,31 @@ namespace Game.Localization
         private static readonly LanguageCodes Codes = new LanguageCodes();
         private static bool _subscribed;
 
-        /// <summary>Former <c>YG2.onSwitchLang</c>: fires with the new language code ("ru"/"en"/"tr"/...).</summary>
         public static event Action<string> Changed;
 
-        /// <summary>Former <c>YG2.lang</c>: the active language code.</summary>
         public static string Lang => JTLSDK.IsCreated ? Codes.ToCode(JTLSDK.Language.Current) : Fallback;
 
-        /// <summary>Called once by the SDK bootstrap right after <c>JTLSDK.Create()</c>.</summary>
+        public static IReadOnlyList<string> SupportedCodes
+        {
+            get
+            {
+                var codes = new List<string>();
+
+                if (JTLSDK.IsCreated == false)
+                {
+                    codes.Add(Fallback);
+                    return codes;
+                }
+
+                foreach (Language language in JTLSDK.Language.Supported)
+                {
+                    codes.Add(Codes.ToCode(language));
+                }
+
+                return codes;
+            }
+        }
+
         internal static void Init()
         {
             if (_subscribed || JTLSDK.IsCreated == false) return;
@@ -29,7 +43,6 @@ namespace Game.Localization
             _subscribed = true;
         }
 
-        /// <summary>Former <c>YG2.SwitchLanguage(code)</c>.</summary>
         public static void SetByCode(string code)
         {
             if (JTLSDK.IsCreated == false || string.IsNullOrWhiteSpace(code)) return;

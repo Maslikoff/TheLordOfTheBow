@@ -16,7 +16,7 @@
 
 ## Существующий код
 
-Правила написаны после того, как большая часть кода уже была. Старый код им соответствует не везде: XML-комментарии, статические классы (`Saves`, `Loc`, `SdkBootstrap`), `if` в одну строку, `!flag`, `FindObjectOfType` в `GameLifetimeScope`, прямые вызовы `JTLSDK` вне адаптеров, классы с префиксом `Yg`/`Yandex` после переезда на JTL SDK.
+Правила написаны после того, как большая часть кода уже была. Старый код им соответствует не везде: XML-комментарии, статические классы (`Saves`, `Loc`, `SdkBootstrap`), `if` в одну строку, `!flag`, `FindObjectOfType` в `GameLifetimeScope`, тексты через `Loc.Lang switch` в коде.
 
 - Новый код пишется по правилам сразу.
 - Изменяемый метод или класс приводится к правилам в пределах задачи.
@@ -114,7 +114,19 @@ namespace Game.Scripts.Editor
 
 ## Платформенный слой: держим урезанным
 
-Из JTL SDK подключается только тот минимум, который реально нужен проекту. Сейчас используются: создание SDK (`SdkBootstrap`), сохранения (`Saves` поверх `JTLSDK.Data`, ключи `campaign` и `profile`), язык (`Loc`, `YgLanguageService`), rewarded-реклама (`YgRewardedAdsService`), покупки (`YandexPaymentsService`), лидерборд (`LeaderboardService`), `GameReady` с первого интерактивного экрана (`TapToStartZone`). Новые возможности SDK добавлять точечно, когда до фичи дойдёт дело: интерфейсом и адаптером. Не копировать платформенные сервисы «про запас».
+Из JTL SDK подключается только тот минимум, который реально нужен проекту. Сейчас используются:
+
+- создание SDK до первой сцены (`Scripts/Sdk/SdkBootstrap`, статический: `RuntimeInitializeOnLoadMethod`);
+- сохранения (`Saves` поверх `JTLSDK.Data`, ключи `campaign` и `profile`);
+- язык (`Loc`, `JtlLanguageService` за `ILanguageService`; список языков берётся из `JTLSDK.Language.Supported`);
+- время и пауза (`IGameTimeService` → `JtlGameTimeService`: `JTLSDK.Time.Scale`, `JTLSDK.Audio.Paused`). Прямых записей в `Time.timeScale` и `AudioListener` в проекте нет и быть не должно;
+- игровые события (`IGameplayEvents` → `JtlGameplayEvents`): `GameReady` с первого интерактивного экрана (`TapToStartZone`), `GameplayStarted` в `GameStateService.StartGame` и при снятии паузы, `GameplayStopped` при любой паузе (`PauseService`), включая меню, выбор прокачки, победу и поражение;
+- rewarded-реклама (`JtlRewardedAdsService` за `IRewardedAdsService`, учитывает `JTLSDK.Ads.IsShowing`);
+- лидерборд (`LeaderboardService` → `ILeaderboardGateway` → `JtlLeaderboardGateway`, отправка только при `Capability.Leaderboards`).
+
+Контракты лежат в папках фич (`StateServices`, `Save`, `Reward`), адаптеры — в `Scripts/Sdk`. `using JTLStudio.SDK` допустим только в `Scripts/Sdk`, `Save/Saves`, `Save/SaveData`, `Reward/JtlRewardedAdsService` и `Localization/Loc`.
+
+Покупок за реальные деньги в игре нет: всё продаётся за монеты (`ShopService` → `CosmeticInventoryService.TryBuyWithCoins`). Interstitial не подключён. Новые возможности SDK добавлять точечно, когда до фичи дойдёт дело: интерфейсом и адаптером. Не копировать платформенные сервисы «про запас».
 
 ## Технологии проекта
 
@@ -127,6 +139,7 @@ namespace Game.Scripts.Editor
 - Пресет площадки применяется только когда активная платформа редактора — WebGL. После смены площадки проверять compression format и define.
 - Все обращения к JTL SDK изолировать в адаптерах за интерфейсами, а не размазывать по UI и gameplay-классам.
 - На YouTube: сжатие сборки Disabled, Managed Stripping High, пауза приходит только от площадки (`onPause`), покупок, авторизации и флагов нет, лидерборд — одна таблица, сейв только в облаке площадки. Код спрашивает возможность (`JTLSDK.Platform.Supports`, `IsSupported`), а не проверяет площадку через define.
+- Скины стоят: Elf 0, Elf Maiden 25, Knight, Wizard, Dwarf по 110, Ninja (`skin_stub_01`) и Valkyrie по 250. Id товаров не менять: по ним хранятся покупки в сейве.
 - `Time.timeScale`, `AudioListener` и курсор принадлежат SDK: игра меняет их только через `JTLSDK.Time.Scale`, `JTLSDK.Audio`, `JTLSDK.Device`.
 - Managed Stripping High вырезает конструкторы, которые VContainer вызывает через рефлексию, и игра не стартует. `Assets/link.xml` сохраняет целиком `Assembly-CSharp` и `VContainer`; новую runtime-сборку проекта (asmdef) добавлять туда же.
 - Лимиты YouTube: файл меньше 30 MiB, стартовая загрузка до `gameReady` меньше 30 MiB, загрузка до 5 секунд, не больше 8000 файлов.
@@ -170,19 +183,39 @@ namespace Game.Scripts.Editor
 
 ### UI-пак Layer Lab GUI Pro SuperCasual
 
-- Лежит в `Assets/Layer Lab/GUI Pro-SuperCasual` (импортирован целиком, около 170 МБ, 6000+ файлов). Используется как визуальный кит для UI: кнопки, рамки, попапы, слайдеры, иконки.
-- Пак не правится на месте. Префаб пака, который становится частью игры, копируется или делается вариантом в `Assets/Game/Prefabs/UI`.
+- Лежит в `Assets/Layer Lab/GUI Pro-SuperCasual` (импортирован целиком, около 170 МБ, 6000+ файлов). Весь игровой UI собран из его спрайтов (`ResourcesData/Sprites/Components` и `Demo`).
+- Пак не правится на месте. Наши префабы ссылаются на спрайты пака; префабы пака целиком в игру не вставляются.
 - Демо-сцены, превью и неиспользуемые спрайты пака раздувают репозиторий; WebGL-сборка берёт только то, на что есть ссылки.
-- Рядом лежит старый пак `Hyper_Casual_UI`; новый UI делать на GUI Pro SuperCasual.
+- Старые паки UI (`Hyper_Casual_UI`, `Game/Art/UI/KenneyRpg`, `Game/Art/UI/ElvenForge`) больше не используются в UI-префабах; новый UI делать только на GUI Pro SuperCasual.
+
+### Устройство UI
+
+- Весь UI уровня — один префаб `Assets/Game/Prefabs/UI/LevelHud.prefab`, его экземпляр стоит в `Level_Tutorial`, `Level_Dust` и `Level_City`. Править UI в префабе, а не в сцене. Внутри:
+  - `Canvas`: HUD (полоса опыта `PlayerLVL`, волна и враги `WaveUI`, индикаторы выстрела `ShootIndicators`, джойстик), окна победы и поражения, выбор прокачки `UpgradePanel/UpgradeChoicePanel`;
+  - `StartMenuCanvas`: экран «Нажми, чтобы играть» (`TapToStartZone`) и надпись уровня без подложки;
+  - вложенные префабы `PauseUI.prefab` (пауза и настройки звука) и `ShopUI.prefab` (монеты, кнопки магазина и языка, окно магазина);
+  - `Upgrade` (`UpgradeChoicePanel`) и `Level` (`LevelPanels`, `LeaderboardService`).
+- У экземпляра в сцене override только у ссылок `TapToStartZone` (камеры, спавнер) и `WaveUI._waveSystem`: это объекты сцены. Других override у `LevelHud` в сценах быть не должно.
+- Выбор прокачки: контейнер `Cards` с `VerticalLayoutGroup`, карточка `UpgradeCard.prefab` — горизонтальная строка 940×250: иконка в рамке слева, название и описание справа, нажимается вся строка. Цвет карточки (`UpgradeCard.CardColor`) красит рамку иконки (`UpgradeCardUI._cardBackground`). Иконки прокачки и иконки скинов не менять.
+- Окна (пауза, магазин, победа, поражение, выбор прокачки) затемняют фон собственным `Dim`. Панели победы, поражения и паузы держат `CanvasGroup` для `UIPanelAnimator`.
+- Спрайты, которые задаёт код: вкладки магазина (`ShopPanel._tabSelectedSprite/_tabIdleSprite`), заглушки карточек магазина (`ShopItemView._*Placeholder`), иконки звука и музыки (`AudioSettingsUI._*OnSprite/_*OffSprite`). Цвет полоски здоровья задаёт `HealthBar._healthGradient`, заполнение перезарядки — `ShootView` через `fillAmount`.
+- Canvas Scaler у всех экранных canvas: 1080×1920, match по ширине 0.
+- Порядок canvas: HUD уровня 0, пауза (`PauseUI`) 1000, магазин (`ShopUI`) 1100. Кнопка паузы синяя круглая, как кнопки магазина и языка, видна всё время игры; в `ShopPanel._hideWhileOpen` её не добавлять: этот список прячется и при старте забега.
+- Плашки волны и врагов (`WaveUI`) показывают только текст из кода (он уже на нужном языке), статичных подписей «Wave:»/«Enemies:» нет.
 
 ### TextMeshPro
 
 - Весь игровой UI-текст через TMP. Стандартный Unity Font для релизного UI не использовать.
 - Шрифты должны поддерживать кириллицу и латиницу (`Assets/Game/Fonts`). Символ, которого нет в атласе, рисуется квадратом: перед новым символом проверять атлас.
+- Шрифт UI — `Kabel Ult BT Cyrillic Ultra SDF`. Светлый текст на кнопках, лентах и поверх мира — материал `Kabel Ult BT Cyrillic Ultra SDF Outline` (тёмная обводка и тень), описания на тёмных панелях — материал шрифта по умолчанию. Шрифты пака Layer Lab (Cairo, Sen) кириллицы не содержат, в UI их не использовать.
 
 ### Локализация
 
-- Через JTL SDK (`JTLSDK.Language`), обёртка `Game.Localization.Loc` в `Assets/Game/Localization`. UI-тексты не зашиваются в код.
+- Языки игры: только русский (по умолчанию) и английский. Они заданы в `Resources/JTLSDK/JTLSDKSettings` (`_supportedLanguages`) и в конфигурации `YouTube_Playables` (`_languages`); кнопка языка (`LanguageCycleButton`) перебирает `JTLSDK.Language.Supported`.
+- Пакет `com.jtlstudio.sdk.localization` v1.1.0 (git-ссылка в `Packages/manifest.json`). Таблица `Assets/Game/Localization/GameTexts.asset` (RU и EN), список таблиц — `Assets/Resources/JTLSDK/JTLSDKLocalization.asset` (путь требует пакет). Правка текстов — окно `JTL SDK › Localization`.
+- Статичная надпись получает компонент `LocalizedText` (таблица `GameTexts`, ключ, `Apply font` выключен: шрифт задаёт префаб). Ключи `snake_case`. Сейчас так переведены заголовки победы и поражения, кнопки окон, «Пропустить», экран старта и окно паузы.
+- Тексты, которые собирает код (волна, карточки прокачки, магазин, переброс), пока переводятся через `Game.Localization.Loc` и `Loc.Lang switch`. Новые тексты из кода писать через `JTLStudio.SDK.Localization.Localization.Translate(key)`, а не через `switch`.
+- Выбранный язык не сохраняется между запусками: при старте его выбирает площадка.
 
 ### ScriptableObject
 

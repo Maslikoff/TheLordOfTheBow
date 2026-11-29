@@ -23,8 +23,6 @@ MonoBehaviour:
   _descriptionEn: Wizard appearance for the hero.
   _descriptionTr: "Kahraman i\xE7in B\xFCy\xFCc\xFC g\xF6r\xFCn\xFCm\xFC."
   _coinPrice: 110
-  _isIap: 0
-  _iapProductId: 
   _iconReference:
     m_AssetGUID: aa430c7af4f035042a006236ee326736
     m_SubObjectName: 

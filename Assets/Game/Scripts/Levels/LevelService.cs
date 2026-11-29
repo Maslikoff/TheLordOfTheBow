@@ -1,5 +1,5 @@
 using Cysharp.Threading.Tasks;
-using Game.Scripts.Levels;
+using Game.Scripts.StateServices;
 using UnityEngine;
 
 namespace Game.Scripts.Levels
@@ -9,17 +9,20 @@ namespace Game.Scripts.Levels
         private readonly LevelCatalog _levelCatalog;
         private readonly ISceneLoader _sceneLoader;
         private readonly AddressablesContent.IAddressablesContentService _content;
+        private readonly IGameTimeService _gameTime;
 
         private int _currentLevelIndex;
 
         public LevelService(
             LevelCatalog levelCatalog,
             ISceneLoader sceneLoader,
-            AddressablesContent.IAddressablesContentService content)
+            AddressablesContent.IAddressablesContentService content,
+            IGameTimeService gameTime)
         {
             _levelCatalog = levelCatalog;
             _sceneLoader = sceneLoader;
             _content = content;
+            _gameTime = gameTime;
             _currentLevelIndex = 0;
         }
 
@@ -58,9 +61,8 @@ namespace Game.Scripts.Levels
             CurrentConfig = config;
 
             Debug.Log($"Switch level: {_currentLevelIndex - 1} -> {_currentLevelIndex}");
-            Time.timeScale = 1;
-
             await _sceneLoader.LoadAsync(config.SceneNames);
+            ResumeTime();
         }
 
         public async UniTask LoadNextLevelAsync()
@@ -82,8 +84,8 @@ namespace Game.Scripts.Levels
 
             CurrentConfig = config;
             Debug.Log($"Restart level: {_currentLevelIndex}");
-            Time.timeScale = 1;
             await _sceneLoader.LoadAsync(config.SceneNames);
+            ResumeTime();
         }
 
         public void SetCurrentLevelIndex(int index)
@@ -105,6 +107,12 @@ namespace Game.Scripts.Levels
 
             var next = CampaignRules.Next(_currentLevelIndex, Cycle);
             SetCampaignPosition(next.index, next.cycle, Mathf.Max(UnlockedStage, next.index + 1));
+        }
+
+        private void ResumeTime()
+        {
+            _gameTime.SetPaused(false);
+            _gameTime.SetAudioPaused(false);
         }
     }
 }

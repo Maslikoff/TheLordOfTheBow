@@ -75,7 +75,7 @@ namespace Game.Scripts.Shop
 
         public bool TryBuyWithCoins(ShopItemDefinition item)
         {
-            if (item == null || item.IsIap || item.IsDefault)
+            if (item == null || item.IsDefault)
                 return false;
 
             if (Owns(item.Id))
@@ -92,23 +92,6 @@ namespace Game.Scripts.Shop
             Persist();
             Changed?.Invoke();
             return true;
-        }
-
-        public void UnlockFromIap(ShopItemDefinition item)
-        {
-            if (item == null)
-                return;
-
-            if (Owns(item.Id))
-            {
-                Debug.Log($"[Shop] IAP already owned: {item.Id}");
-                return;
-            }
-
-            UnlockInternal(item);
-            Debug.Log($"[Shop] Unlocked from IAP: {item.Category}/{item.Id} (product {item.IapProductId})");
-            Persist();
-            Changed?.Invoke();
         }
 
         public bool TryEquip(CosmeticCategory category, string itemId)

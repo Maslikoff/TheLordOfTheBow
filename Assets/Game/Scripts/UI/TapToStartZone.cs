@@ -6,7 +6,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using VContainer;
-using JTLStudio.SDK;
 
 namespace Game.Scripts.UI
 {
@@ -40,6 +39,7 @@ namespace Game.Scripts.UI
         
         private IGameStateService _gameStateService;
         private ILevelService _levelService;
+        private IGameplayEvents _gameplayEvents;
 
         public void SetShopBlocking(bool blocking)
         {
@@ -52,10 +52,11 @@ namespace Game.Scripts.UI
         }
         
         [Inject]
-        private void Construct(IGameStateService gameStateService, ILevelService levelService)
+        private void Construct(IGameStateService gameStateService, ILevelService levelService, IGameplayEvents gameplayEvents)
         {
             _gameStateService = gameStateService;
             _levelService = levelService;
+            _gameplayEvents = gameplayEvents;
         }
         
         private void Start()
@@ -64,9 +65,7 @@ namespace Game.Scripts.UI
             PlayIdleAnimation();
             UpdateLevelTitle();
 
-            // Game Ready API: call only when the first playable UI is interactive (YG AutoGRA is off).
-            if (JTLSDK.IsCreated && JTLSDK.GameEvents.IsGameReady == false)
-                JTLSDK.GameEvents.GameReady();
+            _gameplayEvents.ReportGameReady();
         }
         
         private void MakeFullscreenBlocker()

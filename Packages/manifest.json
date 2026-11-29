@@ -2,6 +2,7 @@
   "dependencies": {
     "com.coplaydev.unity-mcp": "file:com.coplaydev.unity-mcp",
     "com.jtlstudio.sdk": "https://github.com/meepifiev/com.jtlstudio.sdk.git#v1.7.2",
+    "com.jtlstudio.sdk.localization": "https://github.com/meepifiev/com.jtlstudio.sdk.localization.git#v1.1.0",
     "com.neuecc.unirx": "https://github.com/neuecc/UniRx.git?path=Assets/Plugins/UniRx/Scripts",
     "com.unity.2d.sprite": "1.0.0",
     "com.unity.addressables": "1.22.3",

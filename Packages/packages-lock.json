@@ -23,6 +23,15 @@
       "dependencies": {},
       "hash": "1921e7103a23c90cf1ddc9a3500eb5cbeaa3b037"
     },
+    "com.jtlstudio.sdk.localization": {
+      "version": "https://github.com/meepifiev/com.jtlstudio.sdk.localization.git#v1.1.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.ugui": "1.0.0"
+      },
+      "hash": "d20123ac3a9575ba848f47c1cc6f13dea4cc13be"
+    },
     "com.neuecc.unirx": {
       "version": "https://github.com/neuecc/UniRx.git?path=Assets/Plugins/UniRx/Scripts",
       "depth": 0,

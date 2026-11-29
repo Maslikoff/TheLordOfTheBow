@@ -25,21 +25,6 @@ namespace Game.Scripts.Shop
             return null;
         }
 
-        public ShopItemDefinition FindByIapProductId(string productId)
-        {
-            if (string.IsNullOrEmpty(productId))
-                return null;
-
-            for (int i = 0; i < _items.Count; i++)
-            {
-                ShopItemDefinition item = _items[i];
-                if (item != null && item.IsIap && item.IapProductId == productId)
-                    return item;
-            }
-
-            return null;
-        }
-
         public void SetItems(List<ShopItemDefinition> items)
         {
             _items = items ?? new List<ShopItemDefinition>();

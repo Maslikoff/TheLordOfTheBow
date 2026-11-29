@@ -1,13 +1,9 @@
 using System;
-using JTLStudio.SDK;
 using UnityEngine;
+using VContainer;
 
 namespace Game.Scripts.Save
 {
-    /// <summary>
-    /// Leaderboard submit/load via the JTL SDK. On platforms without leaderboards
-    /// (YouTube Playables) SetScore is dropped by the provider and Load returns an empty page.
-    /// </summary>
     public class LeaderboardService : MonoBehaviour
     {
         [Header("Leaderboard")]
@@ -19,13 +15,10 @@ namespace Game.Scripts.Save
         [Tooltip("Локально кешируем лучший счёт в PlayerPrefs, чтобы не спамить повторные отправки.")]
         [SerializeField] private bool _useLocalBestCache = true;
 
-        [Header("Load")]
-        [SerializeField] private int _topCount = 10;
-        [SerializeField] private int _aroundCount = 5;
-
         private float _lastSendRealtime = -999f;
         private int _bestScore;
         private bool _isSdkReady;
+        private ILeaderboardGateway _gateway;
 
         private string LocalBestKey => $"LB_BEST_{_technoName}";
         public int BestScore => _bestScore;
@@ -33,7 +26,12 @@ namespace Game.Scripts.Save
 
         public event Action<int> BestScoreChanged;
         public event Action<int> ScoreSubmitted;
-        public event Action<LeaderboardPage> LeaderboardLoaded;
+
+        [Inject]
+        public void Construct(ILeaderboardGateway gateway)
+        {
+            _gateway = gateway ?? throw new ArgumentNullException(nameof(gateway));
+        }
 
         private void OnEnable()
         {
@@ -81,7 +79,6 @@ namespace Game.Scripts.Save
             if (candidateScore <= _bestScore)
                 return false;
 
-            // Не открываем AuthDialog автоматически — только явная кнопка (п. 1.2.1 Яндекс Игр).
             SubmitScore(candidateScore);
 
             _lastSendRealtime = now;
@@ -132,32 +129,6 @@ namespace Game.Scripts.Save
             return true;
         }
 
-        public void RefreshLeaderboard()
-        {
-            if (_isSdkReady == false || JTLSDK.IsCreated == false)
-                return;
-
-            if (JTLSDK.Leaderboards.CanLoad == false)
-            {
-                LeaderboardLoaded?.Invoke(new LeaderboardPage(Array.Empty<LeaderboardEntry>(), null));
-                return;
-            }
-
-            JTLSDK.Leaderboards.Load(_technoName, _topCount, _aroundCount, page => LeaderboardLoaded?.Invoke(page));
-        }
-
-        /// <summary>
-        /// Вызывать только с отдельной кнопки «Авторизоваться» (п. 1.2.1). No-op там, где авторизация недоступна.
-        /// </summary>
-        public void RequestAuthorization()
-        {
-            if (JTLSDK.IsCreated == false)
-                return;
-
-            if (JTLSDK.Player.IsAuthorized == false)
-                JTLSDK.Player.Authorize(_ => { });
-        }
-
         public void ResetLocalBest()
         {
             _bestScore = 0;
@@ -173,8 +144,7 @@ namespace Game.Scripts.Save
 
         private void SubmitScore(int score)
         {
-            if (JTLSDK.IsCreated)
-                JTLSDK.Leaderboards.SetScore(_technoName, score);
+            _gateway?.SubmitScore(_technoName, score);
         }
     }
 }

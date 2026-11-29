@@ -62,7 +62,7 @@ namespace Game.Scripts.DI
                 : ScriptableObject.CreateInstance<RewardConfig>();
 
             builder.RegisterInstance(rewardConfig);
-            builder.Register<YgRewardedAdsService>(Lifetime.Singleton).As<IRewardedAdsService>();
+            builder.Register<JtlRewardedAdsService>(Lifetime.Singleton).As<IRewardedAdsService>();
             builder.Register<RunRewardStateService>(Lifetime.Singleton);
             builder.Register<RewardFacade>(Lifetime.Singleton);
         }

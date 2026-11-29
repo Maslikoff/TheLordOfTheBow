@@ -45,8 +45,6 @@ namespace Game.Scripts.Editor
             public string DescriptionTr;
             public int CoinPrice;
             public bool IsDefault;
-            public bool IsIap;
-            public string IapProductId;
         }
 
         private sealed class EnemySpec
@@ -60,17 +58,17 @@ namespace Game.Scripts.Editor
         private static readonly CharacterSpec[] PlayerSpecs =
         {
             Player("Elf", "Elf@Run", "Skin_Default_Elf", "skin_default_elf",
-                "Эльф", "Elf", "Elf", 0, true, false, ""),
+                "Эльф", "Elf", "Elf", 0, true),
             Player("ElfFemale", "ElfFemale@Run", "Skin_ElfFemale", "skin_elf_female",
-                "Эльфийка", "Elf Maiden", "Elf Kızı", 25, false, false, ""),
+                "Эльфийка", "Elf Maiden", "Elf Kızı", 25, false),
             Player("Knight", "Knight@Run", "Skin_Knight", "skin_knight",
-                "Рыцарь", "Knight", "Şövalye", 110, false, false, ""),
+                "Рыцарь", "Knight", "Şövalye", 110, false),
             Player("Wizard", "Wizard@Run", "Skin_Wizard", "skin_wizard",
-                "Маг", "Wizard", "Büyücü", 110, false, false, ""),
+                "Маг", "Wizard", "Büyücü", 110, false),
             Player("Dwarf", "Dwarf@Run", "Skin_Dwarf", "skin_dwarf",
-                "Дварф", "Dwarf", "Cüce", 110, false, false, ""),
+                "Дварф", "Dwarf", "Cüce", 110, false),
             Player("Valkyrie", "Valkyrie@Run", "Skin_Valkyrie", "skin_valkyrie",
-                "Валькирия", "Valkyrie", "Valkür", 0, false, true, "skin_valkyrie")
+                "Валькирия", "Valkyrie", "Valkür", 250, false)
         };
 
         private static readonly CharacterSpec NinjaSpec = new CharacterSpec
@@ -87,9 +85,7 @@ namespace Game.Scripts.Editor
             DescriptionRu = "Тихий воин в чёрном. Меняет внешний вид героя.",
             DescriptionEn = "A silent warrior in black. Changes your hero's appearance.",
             DescriptionTr = "Siyahlı sessiz savaşçı. Kahramanının görünümünü değiştirir.",
-            CoinPrice = 0,
-            IsIap = true,
-            IapProductId = "skin_ninja"
+            CoinPrice = 250
         };
 
         private static readonly EnemySpec[] EnemySpecs =
@@ -246,7 +242,7 @@ namespace Game.Scripts.Editor
         }
 
         private static CharacterSpec Player(string key, string modelFile, string itemFile, string id,
-            string ru, string en, string tr, int price, bool isDefault, bool isIap, string iapId)
+            string ru, string en, string tr, int price, bool isDefault)
         {
             string art = $"Assets/Game/Art/Characters/{key}";
             return new CharacterSpec
@@ -264,9 +260,7 @@ namespace Game.Scripts.Editor
                 DescriptionEn = $"{en} appearance for the hero.",
                 DescriptionTr = $"Kahraman için {tr} görünümü.",
                 CoinPrice = price,
-                IsDefault = isDefault,
-                IsIap = isIap,
-                IapProductId = iapId
+                IsDefault = isDefault
             };
         }
 
@@ -582,7 +576,7 @@ namespace Game.Scripts.Editor
             item.ApplyStubData(spec.Id, CosmeticCategory.Skin,
                 spec.NameRu, spec.NameEn, spec.NameTr,
                 spec.DescriptionRu, spec.DescriptionEn, spec.DescriptionTr,
-                spec.CoinPrice, spec.IsIap, spec.IapProductId);
+                spec.CoinPrice);
             var serialized = new SerializedObject(item);
             serialized.FindProperty("_isDefault").boolValue = spec.IsDefault;
             SetReference(serialized, "_prefabReference", spec.PrefabPath);

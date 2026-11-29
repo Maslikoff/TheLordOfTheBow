@@ -17,7 +17,7 @@ MonoBehaviour:
   _defineSymbol: JTLSDK_YOUTUBE_PLAYABLES
   _pauseOnFocusLoss: 0
   _yandexMetricaCounter: 
-  _languages: 010000000000000002000000
+  _languages: 0100000000000000
   _playerSettings:
     _applyTemplate: 1
     _template: PROJECT:JTLSDK

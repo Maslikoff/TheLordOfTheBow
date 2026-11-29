@@ -5,6 +5,7 @@ namespace Game.Scripts.Reward
         Granted,
         ClosedWithoutReward,
         Error,
-        Busy
+        Busy,
+        NotReady
     }
 }

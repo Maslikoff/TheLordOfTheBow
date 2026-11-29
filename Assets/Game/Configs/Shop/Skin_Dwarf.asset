@@ -23,8 +23,6 @@ MonoBehaviour:
   _descriptionEn: Dwarf appearance for the hero.
   _descriptionTr: "Kahraman i\xE7in C\xFCce g\xF6r\xFCn\xFCm\xFC."
   _coinPrice: 110
-  _isIap: 0
-  _iapProductId: 
   _iconReference:
     m_AssetGUID: d3c0c499c36592f48b3daf64b6eb343c
     m_SubObjectName: 

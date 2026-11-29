@@ -20,7 +20,6 @@ namespace Game.Scripts.Shop
             string equippedHat);
 
         bool TryBuyWithCoins(ShopItemDefinition item);
-        void UnlockFromIap(ShopItemDefinition item);
         bool TryEquip(CosmeticCategory category, string itemId);
         void LogCurrentEquipment();
     }

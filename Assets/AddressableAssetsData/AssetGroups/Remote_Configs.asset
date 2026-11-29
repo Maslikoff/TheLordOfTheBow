@@ -53,12 +53,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Remote_Configs
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 2c4e5373e86661746bf95b6aba943130
-    m_Address: Configs/Shop/Projectile_Iap_Trial
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Remote_Configs
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2e9c67a5d366db74ab3dc631b7aedb50
     m_Address: Configs/Shop/Projectile_Stub_01
     m_ReadOnly: 0
@@ -179,12 +173,6 @@ MonoBehaviour:
     m_SerializedLabels:
     - Remote_Configs
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 74496b1c17c3353478b970bb0d82ab9f
-    m_Address: Configs/Shop/Hat_Iap_Trial
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Remote_Configs
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7521ec87b66bdfe4da6ad95a953d1b69
     m_Address: Configs/Levels/Level_3
     m_ReadOnly: 0
@@ -193,12 +181,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7750c71860996794fbef7d0f4aa9a4a8
     m_Address: Configs/Shop/Skin_ElfFemale
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - Remote_Configs
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 7c089aa8147c43342ba480ec23744b9e
-    m_Address: Configs/Shop/Skin_Iap_Trial
     m_ReadOnly: 0
     m_SerializedLabels:
     - Remote_Configs

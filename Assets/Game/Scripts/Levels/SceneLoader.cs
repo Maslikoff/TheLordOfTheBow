@@ -10,6 +10,8 @@ namespace Game.Scripts.Levels
 {
     public class SceneLoader : ISceneLoader
     {
+        private const int TransitionSortingOrder = 5000;
+
         private readonly TransitionProfile _transitionProfile;
 
         public SceneLoader()
@@ -61,7 +63,8 @@ namespace Game.Scripts.Levels
         {
             TransitionProfile transitionProfileInstance = UnityEngine.Object.Instantiate(_transitionProfile);
             transitionProfileInstance.invert = invertTransition;
-            TransitionAnimator transitionAnimator = TransitionAnimator.Start(transitionProfileInstance, autoDestroy);
+            TransitionAnimator transitionAnimator = TransitionAnimator.Start(transitionProfileInstance, autoDestroy, sortingOrder: TransitionSortingOrder);
+            transitionAnimator.useUnscaledTime = true;
             
             await WaitTransitionEndAsync(transitionAnimator);
             

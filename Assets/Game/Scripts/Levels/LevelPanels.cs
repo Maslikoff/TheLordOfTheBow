@@ -59,6 +59,7 @@ namespace Game.Scripts.Levels
         private LevelSessionService _levelSessionService;
         private UpgradeChoicePanel _upgradeChoicePanel;
         private ICurrencyService _currencyService;
+        private IGameTimeService _gameTime;
 
         [Inject]
         private void Construct(
@@ -71,7 +72,8 @@ namespace Game.Scripts.Levels
             RewardFacade rewardFacade,
             LevelSessionService levelSessionService,
             UpgradeChoicePanel upgradeChoicePanel,
-            ICurrencyService currencyService)
+            ICurrencyService currencyService,
+            IGameTimeService gameTime)
         {
             _levelService = levelService;
             _waveSystem = waveSystem;
@@ -83,6 +85,7 @@ namespace Game.Scripts.Levels
             _levelSessionService = levelSessionService;
             _upgradeChoicePanel = upgradeChoicePanel;
             _currencyService = currencyService;
+            _gameTime = gameTime;
         }
 
         private void Awake()
@@ -266,6 +269,7 @@ namespace Game.Scripts.Levels
         {
             _tapToStart?.SetPauseBlocking(true);
             _pauseService.Pause(this);
+            _gameTime.SetAudioPaused(true);
             _pausePanel.transform.SetAsLastSibling();
 
             await UIPanelAnimator.Show(_pausePanel, _pausePanelCanvasGroup, _fadeDuration, _scaleDuration, _ease);
@@ -275,6 +279,7 @@ namespace Game.Scripts.Levels
         {
             HidePanelAnimated(_pausePanel, _pausePanelCanvasGroup);
             _pauseService.Resume(this);
+            _gameTime.SetAudioPaused(false);
             _modalCoordinator.NotifyClosed(ModalType.Pause);
             _tapToStart?.SetPauseBlocking(false);
         }
@@ -480,6 +485,13 @@ namespace Game.Scripts.Levels
 
         private void RestartFromFirstWave()
         {
+            if (_isTransitioning)
+            {
+                return;
+            }
+
+            _isTransitioning = true;
+            ClosePausePanelForRestart();
             _tapToStart?.SetPauseBlocking(false);
             RollbackLevelProgress();
 
@@ -488,6 +500,17 @@ namespace Game.Scripts.Levels
             _levelService.RestartCurrentLevelAsync().Forget();
         }
         
+        private void ClosePausePanelForRestart()
+        {
+            if (_pausePanel == null)
+            {
+                return;
+            }
+
+            _currentAnimation?.Kill();
+            _pausePanel.SetActive(false);
+        }
+
         private void RestoreProgressAfterRevive()
         {
             if (_currentPlayer == null)
